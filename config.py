@@ -180,6 +180,7 @@ floating_layout = layout.Floating(
         Match(role=re.compile(r"EMailBrowser.*")),
         Match(wm_class="solaar"),
         Match(wm_class=re.compile("^Chromium$")),
+        Match(wm_class="kdeconnect-app"),
     ],
 )  # }}}
 
