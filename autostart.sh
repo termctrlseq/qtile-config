@@ -8,6 +8,7 @@ xrandr \
 
 picom &
 xset dpms 0 0 7200 s off r rate 600
+kdeconnect-cli --refresh
 
 if xsetwacom list devices | grep -q Wacom; then
     finger_touch="$(xsetwacom list devices | awk '/Finger touch/{print $8}')"
