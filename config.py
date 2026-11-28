@@ -45,17 +45,23 @@ from wallpaper import (
 
 @hook.subscribe.startup_once
 def autostart():
-    auto_start_sh = "autostart.sh"
     if IS_WAYLAND:
         # do not block when calling wlr-randr on wayland (no subprocess.run())
         auto_start_sh = "autostart_wayland.sh"
+        qtile.call_later(0.5, qtile.reload_config)
+    else:
+        auto_start_sh = "autostart.sh"
+        qtile.call_later(0.5, qtile.restart)
 
     Popen([str(Path(__file__).with_name(auto_start_sh))])
 
 
 @hook.subscribe.startup_complete
 def run_on_every_restart():
-    qtile.call_later(1, qtile.to_screen, 0)
+    if IS_WAYLAND:
+        qtile.call_later(1, qtile.to_screen, 1)
+    else:
+        qtile.call_later(1, qtile.to_screen, 0)
 
 
 @hook.subscribe.client_new
