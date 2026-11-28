@@ -78,10 +78,10 @@ def get_main_screen(screen_rect: ScreenRect) -> Screen:
                     foreground=Color.MUTED_VIOLET_GRAY,
                     max_chars=_win_name_max_chars,
                     mouse_callbacks={
-                        "Button1": lazy.widget["notify"].display(),
+                        "Button1": lazy.spawn("jgmenu"),
                         "Button3": close_window(),
-                        "Button8": lazy.prev_layout(),
-                        "Button9": lazy.next_layout(),
+                        "Button8": lazy.widget["notify"].prev(),
+                        "Button9": lazy.widget["notify"].toggle(),
                     },
                 ),
                 widget.Clock(
