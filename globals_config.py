@@ -87,6 +87,7 @@ class Color(StrEnum):
     YELLOW = "#e0af68"
     MUTED_YELLOW = "#b49a72"
     MUTED_AMBER = "#9b8063"
+    RED = "#ff5370"
     PINK = "#ad8ee6"
     SOFT_LAVENDER = "#9a83bf"
     GREEN = "#527a73"

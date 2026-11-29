@@ -22,6 +22,7 @@ from globals_config import (
     port_to_screen,
     widget_widths,
 )
+from power import show_power_menu
 
 
 def get_main_screen(screen_rect: ScreenRect) -> Screen:
@@ -193,8 +194,8 @@ def get_main_screen(screen_rect: ScreenRect) -> Screen:
                 ),
                 widget.TextBox(
                     " ",
-                    foreground=Color.GRAY_VIOLET,
                     fontsize=round(font_main_size * 1.15),
+                    foreground=Color.GRAY_VIOLET,
                     # fmt="<span rise='-19pt'>{}</span>",
                     mouse_callbacks={
                         "Button3": lazy.group["0"].dropdown_toggle("btop"),
@@ -223,13 +224,14 @@ def get_main_screen(screen_rect: ScreenRect) -> Screen:
                     width=widget_widths["net_up"],
                 ),
                 *display_widget,
-                widget.QuickExit(
-                    countdown_start=3,
-                    countdown_format="{} ",
-                    default_text=" ",
+                widget.TextBox(
+                    " ",
                     fmt="<span rise='-17pt'>{}</span>",
                     fontsize=round(font_main_size * 1.07),
                     foreground=Color.DARK_VIOLET_GRAY,
+                    mouse_callbacks={
+                        "Button1": lazy.function(show_power_menu),
+                    },
                     width=widget_widths["quick_exit"],
                 ),
             ],

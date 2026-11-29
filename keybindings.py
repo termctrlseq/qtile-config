@@ -23,6 +23,7 @@ from globals_config import (
     terminal,
     terminal_huge,
 )
+from power import show_power_menu
 from screenshot import screenshot
 from wacom import wacom_touch_toggle
 
@@ -215,7 +216,7 @@ _launch = [  # {{{
         lazy.restart(),
         desc="Restart Qtile",
     ),
-    Key([SUPER], "z", lazy.spawn(suspend_script), desc="Suspend"),
+    Key([SUPER], "z", lazy.function(show_power_menu), desc="Power"),
     Key([CTRL, SUPER], "q", lazy.shutdown(), desc="Shutdown Qtile"),
     Key([SUPER], "Return", lazy.spawn(terminal), desc="Launch terminal"),
     Key(
@@ -238,6 +239,7 @@ _launch = [  # {{{
         screenshot(),
         desc="Take a screenshot",
     ),
+    Key([SUPER], "x", lazy.spawn("jgmenu"), desc="Start menu"),
 ]  # }}}
 
 _audio = [  # {{{
