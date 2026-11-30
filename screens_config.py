@@ -82,7 +82,7 @@ def get_main_screen(screen_rect: ScreenRect) -> Screen:
                         "Button1": lazy.spawn("jgmenu"),
                         "Button3": close_window(),
                         "Button8": lazy.widget["notify"].prev(),
-                        "Button9": lazy.widget["notify"].toggle(),
+                        "Button9": lazy.widget["notify"].next(),
                     },
                 ),
                 widget.Clock(
@@ -267,19 +267,22 @@ def get_other_screen():
                     fontsize=font_other_size,
                     foreground=Color.MUTED_VIOLET_GRAY,
                     mouse_callbacks={
-                        "Button1": lazy.widget["notify"].display(),
-                        "Button3": lazy.window.kill(),
+                        "Button1": lazy.spawn("jgmenu"),
+                        "Button3": close_window(),
+                        "Button8": lazy.widget["notify"].prev(),
+                        "Button9": lazy.widget["notify"].next(),
                     },
                 ),
                 widget.StatusNotifier(),
-                widget.QuickExit(
-                    countdown_start=3,
-                    countdown_format=" {} ",
-                    default_text="  ",
+                widget.TextBox(
+                    " ",
                     fmt="<span rise='-17pt'>{}</span>",
-                    fontsize=round(font_other_size * 1.07),
+                    fontsize=round(font_main_size * 1.07),
                     foreground=Color.DARK_VIOLET_GRAY,
-                    width=round(font_other_size * 2.14),
+                    mouse_callbacks={
+                        "Button1": lazy.function(show_power_menu),
+                    },
+                    width=widget_widths["quick_exit"],
                 ),
             ],
             round(font_main_size * 1.57),  # bar height
