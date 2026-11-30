@@ -8,6 +8,10 @@ from PIL import Image
 bg_exists: bool = True
 handles: list[Handle] = []
 
+Resolution = tuple[int, int]
+BackgroundMap = dict[Resolution, Path | str]
+DelayedBackground = tuple[int, BackgroundMap]
+
 
 def crop_img(img: Image.Image, width: int, height: int) -> Image.Image:
     crop_x = (img.size[0] - width) // 2
@@ -129,9 +133,7 @@ if bg_exists := qtile_wallpapers.exists():
                     )
 
 
-def call_later_maybe(
-    delay_pics: list[tuple[int, dict[tuple[int, int], str]]],
-) -> None:
+def call_later_maybe(delay_pics: list[DelayedBackground]) -> None:
     if not bg_exists:
         return
 
