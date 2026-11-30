@@ -89,21 +89,22 @@ if bg_exists := qtile_wallpapers.exists():
         ["dark", "light", "green", "red", "lock"],
     )
     background = Background(
+        # primary resolution must be the first entry
         dark={
-            (2560, 1440): qtile_wallpapers / "dark_2560.png",
-            (1680, 1050): qtile_wallpapers / "dark_1680.png",
+            (2560, 1440): qtile_wallpapers / "dark_2560_1440.png",
+            (1680, 1050): qtile_wallpapers / "dark_1680_1050.png",
         },
         light={
-            (2560, 1440): qtile_wallpapers / "light_2560.png",
-            (1680, 1050): qtile_wallpapers / "light_1680.png",
+            (2560, 1440): qtile_wallpapers / "light_2560_1440.png",
+            (1680, 1050): qtile_wallpapers / "light_1680_1050.png",
         },
         green={
-            (2560, 1440): qtile_wallpapers / "green_2560.png",
-            (1680, 1050): qtile_wallpapers / "green_1680.png",
+            (2560, 1440): qtile_wallpapers / "green_2560_1440.png",
+            (1680, 1050): qtile_wallpapers / "green_1680_1050.png",
         },
         red={
-            (2560, 1440): qtile_wallpapers / "red_2560.png",
-            (1680, 1050): qtile_wallpapers / "red_1680.png",
+            (2560, 1440): qtile_wallpapers / "red_2560_1440.png",
+            (1680, 1050): qtile_wallpapers / "red_1680_1050.png",
         },
         lock={
             (0, 0): qtile_wallpapers / "lock.png",
