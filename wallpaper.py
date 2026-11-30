@@ -110,27 +110,29 @@ if bg_exists := qtile_wallpapers.exists():
         },
     )
 
-    for bg in background:
-        if bg_exists:
-            for (width, height), path in bg.items():
-                if path.exists():
-                    bg[(width, height)] = str(path)
+    for bg_type in background:
+        if not bg_exists:
+            break
 
-                # Create lock screen image
-                elif bg is background.lock:
-                    bg[(width, height)] = make_i3lock_img(
-                        background.red[(2560, 1440)], background.lock[(0, 0)]
-                    )
+        for (width, height), path in bg_type.items():
+            if path.exists():
+                bg_type[(width, height)] = str(path)
 
-                elif (width, height) == (2560, 1440):
-                    bg_exists = False
-                    break
+            # Create lock screen image
+            elif bg_type is background.lock:
+                bg_type[(width, height)] = make_i3lock_img(
+                    background.red[(2560, 1440)], background.lock[(0, 0)]
+                )
 
-                # Other sizes are created from main
-                else:
-                    bg[(width, height)] = save_img(
-                        bg[(2560, 1440)], width, height
-                    )
+            elif (width, height) == (2560, 1440):
+                bg_exists = False
+                break
+
+            # Other sizes are created from main
+            else:
+                bg_type[(width, height)] = save_img(
+                    bg_type[(2560, 1440)], width, height
+                )
 
 
 def call_later_maybe(delay_pics: list[DelayedBackground]) -> None:
