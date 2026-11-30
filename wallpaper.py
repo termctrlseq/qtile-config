@@ -67,9 +67,8 @@ def make_i3lock_img(src_img_path, dst_img_path):
 
 def save_img(src_img_path: Path | str, width: int, height: int) -> str:
     src_img_path = Path(src_img_path)
-    dst_img_str = src_img_path.with_stem(
-        src_img_path.stem.replace("2560", str(width))
-    )
+    stem = src_img_path.stem.rsplit("_", 2)[0]
+    dst_img_str = src_img_path.with_stem(f"{stem}_{width}_{height}")
 
     with Image.open(src_img_path) as src_img:
         if src_img.size[0] == width and src_img.size[1] == height:
