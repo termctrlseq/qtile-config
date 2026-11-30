@@ -35,7 +35,8 @@ def make_i3lock_img(src_img_path, dst_img_path):
             display_width = max_x - min_x
             display_height = max_y - min_y
 
-            im = Image.new("RGBA", (display_width, display_height))
+            im = Image.new("RGBA", (display_width, display_height), "#010614")
+            src_img = src_img.convert("RGBA")
 
             for scr in screens:
                 scr_width = scr["width"]
@@ -49,7 +50,9 @@ def make_i3lock_img(src_img_path, dst_img_path):
 
                 else:
                     tmp_img = src_img
-                im.paste(tmp_img, (scr["x"] - min_x, scr["y"] - min_y))
+                im.alpha_composite(
+                    tmp_img, (scr["x"] - min_x, scr["y"] - min_y)
+                )
 
         else:
             im = src_img
