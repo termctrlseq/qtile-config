@@ -12,7 +12,6 @@ from groups import groups
 bg_exists: bool = True
 handles: list[Handle] = []
 screen_group: dict[int, str] = {}
-current_screen = 0
 
 Resolution = tuple[int, int]
 BackgroundMap = dict[Resolution, Path | str]
@@ -168,7 +167,6 @@ def call_later_maybe(delay_pics: list[DelayedBackground]) -> None:
 
 
 def hide_groups() -> None:
-    global current_screen
     current_screen = qtile.current_screen.info().get("index", 0)
 
     for k, v in qtile.get_groups().items():
@@ -181,7 +179,6 @@ def hide_groups() -> None:
 
 
 def unhide_groups() -> None:
-    global current_screen
     current_screen = qtile.current_screen.info().get("index", 0)
 
     for k, v in reversed(screen_group.items()):
