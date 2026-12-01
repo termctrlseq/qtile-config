@@ -8,6 +8,7 @@ xset +dpms dpms 300 300 300
 
 qtile cmd-obj -o root -f fire_user_hook -a run_on_lock
 
+sleep 2
 i3lock \
     --nofork \
     --image="$HOME/Pictures/qtile_wallpapers/lock.png" \
