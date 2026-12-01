@@ -310,7 +310,7 @@ def generate_screens(outputs) -> list[Screen]:
     if not outputs:
         logger.warning("No outputs found")
     else:
-        logger.warning(
+        logger.info(
             "outputs: %s",
             [(o.port, o.rect.x, o.rect.y) for o in outputs],
         )

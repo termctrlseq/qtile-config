@@ -3,10 +3,15 @@ from collections import namedtuple
 from pathlib import Path
 
 from libqtile import hook, qtile
+from libqtile.config import ScratchPad
+from libqtile.log_utils import logger
 from PIL import Image
+
+from groups import groups
 
 bg_exists: bool = True
 handles: list[Handle] = []
+screen_group: dict[int, str] = {}
 
 Resolution = tuple[int, int]
 BackgroundMap = dict[Resolution, Path | str]
@@ -134,6 +139,9 @@ if bg_exists := qtile_wallpapers.exists():
                     bg_type[(2560, 1440)], width, height
                 )
 
+    for i in range(len(background.dark.keys())):
+        groups.append(ScratchPad(f"10{i + 1}"))
+
 
 def call_later_maybe(delay_pics: list[DelayedBackground]) -> None:
     if not bg_exists:
@@ -158,6 +166,24 @@ def call_later_maybe(delay_pics: list[DelayedBackground]) -> None:
                 )
 
 
+def hide_groups() -> None:
+    for k, v in qtile.get_groups().items():
+        if v["screen"] is not None and len(k) < 3:
+            screen_group[v["screen"]] = k
+            qtile.to_screen(v["screen"])
+            qtile.groups_map[f"10{k}"].toscreen()
+
+    qtile.to_screen(0)
+
+
+def unhide_groups() -> None:
+    for k, v in screen_group.items():
+        qtile.to_screen(k)
+        qtile.groups_map[v].toscreen()
+
+    qtile.to_screen(0)
+
+
 @hook.subscribe.startup
 def wallpaper_on_startup() -> None:
     if bg_exists:
@@ -167,10 +193,12 @@ def wallpaper_on_startup() -> None:
 @hook.subscribe.user("run_on_lock")  # type: ignore
 def wallpaper_on_lock() -> None:
     if bg_exists:
+        hide_groups()
         call_later_maybe([(0, background.light), (2, background.green)])
 
 
 @hook.subscribe.user("run_on_unlock")  # type: ignore
 def wallpaper_on_unlock() -> None:
     if bg_exists:
-        call_later_maybe([(2, background.light), (4, background.dark)])
+        call_later_maybe([(2, background.light), (3, background.dark)])
+        qtile.call_later(5, unhide_groups)
