@@ -10,10 +10,12 @@ Example usage from imv config:
 """
 
 import os
+import warnings
 from subprocess import Popen, SubprocessError, run
 
 from libqtile import hook, qtile
 from libqtile.config import Match
+from libqtile.log_utils import logger
 
 from globals_config import (
     LAYOUT_BORDER_WIDTH,
@@ -58,6 +60,8 @@ def imv(pid: str, file: str) -> None:
         LAYOUT_MARGIN, LAYOUT_BORDER_WIDTH
     )
 
+    img_width = img_height = img_orientation = None
+
     try:
         from PIL import Image
 
@@ -65,13 +69,17 @@ def imv(pid: str, file: str) -> None:
             img_width, img_height = img.size
             img_orientation = img.getexif().get(274, 1)
 
-    except (
-        ImportError,
-        OSError,
-    ):
-        img_width = max_width * 3 // 4
-        img_height = max_height
-        img_orientation = 1
+    except ImportError:
+        warnings.warn(
+            "Pillow not found. Size and orientation not available",
+            RuntimeWarning,
+        )
+    except OSError as e:
+        logger.warning("Failed to read %s: %s", file, e)
+
+    img_width = max_width * 3 // 4 if img_width is None else img_width
+    img_height = max_height if img_height is None else img_height
+    img_orientation = 1 if img_orientation is None else img_orientation
 
     # Orientation: 1 -> 0°, 6 -> 90°, 3 -> 180°, 8 -> 270°
     rotate_dict = {6: 90, 3: 180, 8: 270}
