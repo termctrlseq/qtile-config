@@ -4,7 +4,6 @@ from pathlib import Path
 
 from libqtile import hook, qtile
 from libqtile.config import ScratchPad
-from libqtile.log_utils import logger
 from PIL import Image
 
 from groups import groups
@@ -16,39 +15,43 @@ screen_group: dict[int, str] = {}
 Resolution = tuple[int, int]
 BackgroundMap = dict[Resolution, Path | str]
 DelayedBackground = tuple[int, BackgroundMap]
+ScreenLayout = tuple[tuple[int, int, int, int], ...]
+LockMap = dict[ScreenLayout, Path | str]
 
-qtile_wallpapers = Path().home() / "Pictures" / "qtile_wallpapers"
+PRIMARY_RESOLUTION: Resolution = (2560, 1440)
+
+qtile_wallpapers = Path.home() / "Pictures" / "qtile_wallpapers"
+
 Background = namedtuple(
     "Background",
     ["dark", "light", "green", "red", "lock"],
 )
+
 background = Background(
-    # primary resolution must be the first entry
+    # Primary resolution must be the first entry.
     dark={
-        (2560, 1440): qtile_wallpapers / "dark_2560_1440.png",
+        PRIMARY_RESOLUTION: qtile_wallpapers / "dark_2560_1440.png",
         (1680, 1050): qtile_wallpapers / "dark_1680_1050.png",
     },
     light={
-        (2560, 1440): qtile_wallpapers / "light_2560_1440.png",
+        PRIMARY_RESOLUTION: qtile_wallpapers / "light_2560_1440.png",
         (1680, 1050): qtile_wallpapers / "light_1680_1050.png",
     },
     green={
-        (2560, 1440): qtile_wallpapers / "green_2560_1440.png",
+        PRIMARY_RESOLUTION: qtile_wallpapers / "green_2560_1440.png",
         (1680, 1050): qtile_wallpapers / "green_1680_1050.png",
     },
     red={
-        (2560, 1440): qtile_wallpapers / "red_2560_1440.png",
+        PRIMARY_RESOLUTION: qtile_wallpapers / "red_2560_1440.png",
         (1680, 1050): qtile_wallpapers / "red_1680_1050.png",
     },
-    lock={
-        (0, 0): qtile_wallpapers / "lock.png",
-    },
+    lock={},
 )
 
 
 def crop_img(img: Image.Image, width: int, height: int) -> Image.Image:
-    crop_x = (img.size[0] - width) // 2
-    crop_y = (img.size[1] - height) // 2
+    crop_x = (img.width - width) // 2
+    crop_y = (img.height - height) // 2
 
     box = (
         crop_x,
@@ -61,6 +64,7 @@ def crop_img(img: Image.Image, width: int, height: int) -> Image.Image:
 
 
 def _get_screens():
+    """Return the saved screen layout used to prepare wallpaper assets."""
     screens = [
         {
             "gaps": {
@@ -95,52 +99,87 @@ def _get_screens():
     return screens.copy()
 
 
-def make_i3lock_img(src_img_path, dst_img_path):
-    with Image.open(src_img_path) as src_img:
-        # if not (screens := qtile.get_screens()):
-        screens = _get_screens()
+def get_screen_layout(screens: list[dict]) -> ScreenLayout:
+    return tuple(
+        sorted(
+            (
+                scr["x"],
+                scr["y"],
+                scr["width"],
+                scr["height"],
+            )
+            for scr in screens
+        )
+    )
 
+
+def get_lock_img_path(layout: ScreenLayout) -> Path:
+    layout_name = "_".join(
+        f"{width}x{height}{x:+d}{y:+d}" for x, y, width, height in layout
+    )
+
+    return qtile_wallpapers / f"lock_{layout_name}.png"
+
+
+def make_i3lock_img(
+    src_img_path: Path | str,
+    dst_img_path: Path | str,
+    screens: list[dict],
+) -> str:
+    with Image.open(src_img_path) as src_img:
         if len(screens) > 1:
-            min_x = min(int(s["x"]) for s in screens)
-            max_x = max(int(s["x"]) + int(s["width"]) for s in screens)
-            min_y = min(int(s["y"]) for s in screens)
-            max_y = max(int(s["y"]) + int(s["height"]) for s in screens)
+            min_x = min(scr["x"] for scr in screens)
+            max_x = max(scr["x"] + scr["width"] for scr in screens)
+            min_y = min(scr["y"] for scr in screens)
+            max_y = max(scr["y"] + scr["height"] for scr in screens)
+
             display_width = max_x - min_x
             display_height = max_y - min_y
 
-            im = Image.new("RGBA", (display_width, display_height), "#010614")
+            im = Image.new(
+                "RGBA",
+                (display_width, display_height),
+                "#010614",
+            )
             src_img = src_img.convert("RGBA")
 
             for scr in screens:
-                scr_width = scr["width"]
-                scr_height = scr["height"]
-                tmp_img = crop_img(src_img, scr_width, scr_height)
-
-                im.alpha_composite(
-                    tmp_img, (scr["x"] - min_x, scr["y"] - min_y)
+                tmp_img = crop_img(
+                    src_img,
+                    scr["width"],
+                    scr["height"],
                 )
 
+                im.alpha_composite(
+                    tmp_img,
+                    (scr["x"] - min_x, scr["y"] - min_y),
+                )
         else:
             im = src_img
+
         im.save(dst_img_path)
 
     return str(dst_img_path)
 
 
-def convert_img(src_img_path: Path | str, width: int, height: int) -> str:
+def convert_img(
+    src_img_path: Path | str,
+    width: int,
+    height: int,
+) -> str:
     src_img_path = Path(src_img_path)
     stem = src_img_path.stem.rsplit("_", 2)[0]
-    dst_img_str = src_img_path.with_stem(f"{stem}_{width}_{height}")
+    dst_img_path = src_img_path.with_stem(f"{stem}_{width}_{height}")
 
     with Image.open(src_img_path) as src_img:
-        if src_img.size[0] == width and src_img.size[1] == height:
+        if src_img.size == (width, height):
             im = src_img
         else:
             im = crop_img(src_img, width, height)
 
-        im.save(dst_img_str)
+        im.save(dst_img_path)
 
-    return str(dst_img_str)
+    return str(dst_img_path)
 
 
 def call_later_maybe(delay_pics: list[DelayedBackground]) -> None:
@@ -151,18 +190,19 @@ def call_later_maybe(delay_pics: list[DelayedBackground]) -> None:
         handle.cancel()
     handles.clear()
 
-    for d_pic in delay_pics:
+    for delay, bg_map in delay_pics:
         for scr in qtile.get_screens():
             screen = qtile.screens[scr["index"]]
-            bg = d_pic[1].get(
-                (scr["width"], scr["height"]), background.dark[(2560, 1440)]
+            bg = bg_map.get(
+                (scr["width"], scr["height"]),
+                background.dark[PRIMARY_RESOLUTION],
             )
 
-            if d_pic[0] == 0:
+            if delay == 0:
                 screen.set_wallpaper(bg)
             else:
                 handles.append(
-                    qtile.call_later(d_pic[0], screen.set_wallpaper, bg)
+                    qtile.call_later(delay, screen.set_wallpaper, bg)
                 )
 
 
@@ -190,41 +230,68 @@ def unhide_groups() -> None:
 
 
 def init_wallpaper() -> None:
-    if bg_exists := qtile_wallpapers.exists():
-        screens = _get_screens()
-        for bg_type in background:
-            if not bg_exists:
+    global bg_exists
+
+    if not qtile_wallpapers.is_dir():
+        bg_exists = False
+        return
+
+    screens = _get_screens()
+    wallpaper_maps = (
+        background.dark,
+        background.light,
+        background.green,
+        background.red,
+    )
+
+    for bg_map in wallpaper_maps:
+        primary_img = Path(bg_map[PRIMARY_RESOLUTION])
+
+        if not primary_img.is_file():
+            bg_exists = False
+            break
+
+        with Image.open(primary_img) as img:
+            if img.size != PRIMARY_RESOLUTION:
+                bg_exists = False
                 break
 
-            for scr in screens:
-                width, height = scr["width"], scr["height"]
-                for path in list(bg_type.values()):
-                    if isinstance(path, Path) and path.exists():
-                        with Image.open(str(path)) as img:
-                            if img.size == (width, height):
-                                bg_type[(width, height)] = str(path)
+        bg_map[PRIMARY_RESOLUTION] = str(primary_img)
 
-                    # Create lock screen image
-                    elif bg_type is background.lock:
-                        bg_type[(width, height)] = make_i3lock_img(
-                            background.red[(2560, 1440)],
-                            background.lock[(0, 0)],
-                        )
+        for scr in screens:
+            resolution = (scr["width"], scr["height"])
 
-                    # Check for wallpapers for the largest monitor
-                    # other sizes can be created from them
-                    elif (width, height) == (2560, 1440):
-                        bg_exists = False
-                        break
+            if resolution == PRIMARY_RESOLUTION:
+                continue
 
-                    # Other sizes are created from main
-                    else:
-                        bg_type[(width, height)] = convert_img(
-                            bg_type[(2560, 1440)], width, height
-                        )
+            img_path = bg_map.get(resolution)
 
-        for i in range(5):
-            groups.append(ScratchPad(f"10{i + 1}"))
+            if img_path is not None and Path(img_path).is_file():
+                with Image.open(img_path) as img:
+                    if img.size == resolution:
+                        bg_map[resolution] = str(img_path)
+                        continue
+
+            bg_map[resolution] = convert_img(
+                primary_img,
+                *resolution,
+            )
+
+    if bg_exists:
+        layout = get_screen_layout(screens)
+        lock_img = get_lock_img_path(layout)
+
+        if not lock_img.is_file():
+            make_i3lock_img(
+                background.red[PRIMARY_RESOLUTION],
+                lock_img,
+                screens,
+            )
+
+        background.lock[layout] = str(lock_img)
+
+    for i in range(5):
+        groups.append(ScratchPad(f"10{i + 1}"))
 
 
 init_wallpaper()
