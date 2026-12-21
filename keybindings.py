@@ -336,7 +336,7 @@ _scratchpad = [  # {{{
     ),
     Key(
         [SHIFT, SUPER],
-        "t",
+        "Return",
         lazy.group["0"].dropdown_toggle("big_kitty"),
         desc="Open dropdown terminal (tall)",
     ),
