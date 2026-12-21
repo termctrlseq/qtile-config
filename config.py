@@ -35,6 +35,7 @@ from imv import (  # type: ignore
     imv_startup,
 )
 from keybindings import keys
+from ploopy_debug import _dump_log_key
 from screens_config import generate_screens
 from wallpaper import (
     wallpaper_on_lock,
@@ -116,6 +117,7 @@ for vt in range(1, 8):
         )
     )
 
+keys.append(_dump_log_key)
 
 for i in groups:
     if len(i.name) < 3:
