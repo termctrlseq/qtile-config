@@ -315,13 +315,15 @@ def wallpaper_on_lock() -> None:
         screens = qtile.get_screens()
         layout = get_screen_layout(screens)
         lock_cur = Path(LOCK_IMAGE)
-        if background.lock.get(layout) is None:
-            background.lock[layout] = get_lock_image(screens)
-        lock_new = Path(background.lock[layout])
+        lock_image = background.lock.get(layout)
+        if lock_image is None or not Path(lock_image).is_file():
+            lock_image = background.lock[layout] = get_lock_image(screens)
+        lock_new = Path(lock_image)
 
         if lock_cur.resolve() != lock_new.resolve():
-            lock_cur.unlink(missing_ok=True)
-            lock_cur.symlink_to(lock_new)
+            tmp = lock_cur.with_suffix(".tmp")
+            tmp.symlink_to(lock_new)
+            tmp.replace(lock_cur)
 
         hide_groups()
         call_later_maybe([(1, background.light), (3, background.green)])
