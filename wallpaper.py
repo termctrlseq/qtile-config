@@ -16,7 +16,6 @@ Resolution = tuple[int, int]
 BackgroundMap = dict[Resolution, Path | str]
 DelayedBackground = tuple[int, BackgroundMap]
 ScreenLayout = tuple[tuple[int, int, int, int], ...]
-LockMap = dict[ScreenLayout, Path | str]
 
 PRIMARY_RESOLUTION: Resolution = (2560, 1440)
 
@@ -45,7 +44,9 @@ background = Background(
         PRIMARY_RESOLUTION: qtile_wallpapers / "red_2560_1440.png",
         (1680, 1050): qtile_wallpapers / "red_1680_1050.png",
     },
-    lock={},
+    lock={
+        (0, 0): qtile_wallpapers / "lock.png",
+    },
 )
 
 
@@ -229,6 +230,20 @@ def unhide_groups() -> None:
     qtile.to_screen(current_screen)
 
 
+def get_lock_image(screens):
+    layout = get_screen_layout(screens)
+    lock_img = get_lock_img_path(layout)
+
+    if not lock_img.is_file():
+        make_i3lock_img(
+            background.red[PRIMARY_RESOLUTION],
+            lock_img,
+            screens,
+        )
+
+    return str(lock_img)
+
+
 def init_wallpaper() -> None:
     global bg_exists
 
@@ -279,16 +294,7 @@ def init_wallpaper() -> None:
 
     if bg_exists:
         layout = get_screen_layout(screens)
-        lock_img = get_lock_img_path(layout)
-
-        if not lock_img.is_file():
-            make_i3lock_img(
-                background.red[PRIMARY_RESOLUTION],
-                lock_img,
-                screens,
-            )
-
-        background.lock[layout] = str(lock_img)
+        background.lock[layout] = get_lock_image(screens)
 
     for i in range(5):
         groups.append(ScratchPad(f"10{i + 1}"))
@@ -306,6 +312,14 @@ def wallpaper_on_startup() -> None:
 @hook.subscribe.user("run_on_lock")  # type: ignore
 def wallpaper_on_lock() -> None:
     if bg_exists:
+        layout = get_screen_layout(qtile.get_screens())
+        lock_cur = Path(background.lock[(0, 0)])
+        lock_new = Path(background.lock[layout])
+
+        if lock_cur.resolve() != lock_new.resolve():
+            lock_cur.unlink(missing_ok=True)
+            lock_cur.symlink_to(lock_new)
+
         hide_groups()
         call_later_maybe([(1, background.light), (3, background.green)])
 
