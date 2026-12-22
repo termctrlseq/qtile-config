@@ -312,11 +312,13 @@ def wallpaper_on_startup() -> None:
 @hook.subscribe.user("run_on_lock")  # type: ignore
 def wallpaper_on_lock() -> None:
     if bg_exists:
-        layout = get_screen_layout(qtile.get_screens())
+        screens = qtile.get_screens()
+        layout = get_screen_layout(screens)
         lock_cur = Path(background.lock[(0, 0)])
         lock_new = Path(background.lock[layout])
 
         if lock_cur.resolve() != lock_new.resolve():
+            background.lock[layout] = get_lock_image(screens)
             lock_cur.unlink(missing_ok=True)
             lock_cur.symlink_to(lock_new)
 
