@@ -44,10 +44,10 @@ background = Background(
         PRIMARY_RESOLUTION: qtile_wallpapers / "red_2560_1440.png",
         (1680, 1050): qtile_wallpapers / "red_1680_1050.png",
     },
-    lock={
-        (0, 0): qtile_wallpapers / "lock.png",
-    },
+    lock={},
 )
+
+LOCK_IMAGE = qtile_wallpapers / "lock.png"
 
 
 def crop_img(img: Image.Image, width: int, height: int) -> Image.Image:
@@ -314,11 +314,12 @@ def wallpaper_on_lock() -> None:
     if bg_exists:
         screens = qtile.get_screens()
         layout = get_screen_layout(screens)
-        lock_cur = Path(background.lock[(0, 0)])
+        lock_cur = Path(LOCK_IMAGE)
+        if background.lock.get(layout) is None:
+            background.lock[layout] = get_lock_image(screens)
         lock_new = Path(background.lock[layout])
 
         if lock_cur.resolve() != lock_new.resolve():
-            background.lock[layout] = get_lock_image(screens)
             lock_cur.unlink(missing_ok=True)
             lock_cur.symlink_to(lock_new)
 
