@@ -322,6 +322,7 @@ def wallpaper_on_lock() -> None:
 
         if lock_cur.resolve() != lock_new.resolve():
             tmp = lock_cur.with_suffix(".tmp")
+            tmp.unlink(missing_ok=True)
             tmp.symlink_to(lock_new)
             tmp.replace(lock_cur)
 
